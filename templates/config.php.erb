@@ -114,6 +114,28 @@ define("PHPMAILER_SECURE",'<%= php_sq.call(@smtp_secure) %>');
 define('SMTP_TIMEOUT',<%= @smtp_timeout.to_s.to_i %>);
 <% end -%>
 
+## Mail queue batch processing and throttling
+## If not set, phpList defaults to batches of 1000 messages per 30 seconds,
+## without throttling.
+## MAILQUEUE_BATCH_SIZE: maximum number of messages per batch period
+## MAILQUEUE_BATCH_PERIOD: length of a batch period in seconds
+## MAILQUEUE_THROTTLE: seconds to wait between messages
+## MAILQUEUE_AUTOTHROTTLE: 1 spreads the batch evenly over the batch period
+# define('MAILQUEUE_BATCH_SIZE',0);
+# define('MAILQUEUE_BATCH_PERIOD',3600);
+# define('MAILQUEUE_THROTTLE',0);
+# define('MAILQUEUE_AUTOTHROTTLE',0);
+<% {
+  'MAILQUEUE_BATCH_SIZE'   => @mailqueue_batch_size,
+  'MAILQUEUE_BATCH_PERIOD' => @mailqueue_batch_period,
+  'MAILQUEUE_THROTTLE'     => @mailqueue_throttle,
+  'MAILQUEUE_AUTOTHROTTLE' => @mailqueue_autothrottle,
+}.each do |const, value| -%>
+<% if set.call(value) -%>
+define('<%= const %>',<%= value == true ? 1 : (value == false ? 0 : value.to_s.to_i) %>);
+<% end -%>
+<% end -%>
+
 # A few people have reported problems with '=' characters being visible in received emails,
 # usually with some combination of Hotmail, Outlook and Exchange.
 # phplist 3 uses quoted printable as the default encoding whereas phplist 2.10.x uses 8bit,
