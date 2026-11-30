@@ -16,6 +16,10 @@ class phplist::params {
   $smtp_password    = ''
   $smtp_secure      = ''
   $smtp_timeout     = ''
+  $mailqueue_batch_size = ''
+  $mailqueue_batch_period = ''
+  $mailqueue_throttle = ''
+  $mailqueue_autothrottle = ''
   $hash_algo        = 'sha256'
   $test             = 0
   $data_group       = 'apache'

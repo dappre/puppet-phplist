@@ -37,3 +37,26 @@ phplist::smtp_timeout: 10
 Note: with PHP < 5.6, PHPMailer can only negotiate TLS 1.0 for STARTTLS
 (`tls`). Servers that require TLS 1.2, such as Resend, then only work with
 `ssl` on port 465.
+
+## Throttling the mail queue
+
+SMTP providers often limit how many messages per second you may send.
+Without these parameters phpList sends batches of 1000 messages per
+30 seconds as fast as it can.
+
+| Parameter                | phpList setting          | Description                                       |
+|--------------------------|--------------------------|---------------------------------------------------|
+| `mailqueue_batch_size`   | `MAILQUEUE_BATCH_SIZE`   | Maximum number of messages per batch period       |
+| `mailqueue_batch_period` | `MAILQUEUE_BATCH_PERIOD` | Length of a batch period in seconds               |
+| `mailqueue_throttle`     | `MAILQUEUE_THROTTLE`     | Seconds to wait between messages                  |
+| `mailqueue_autothrottle` | `MAILQUEUE_AUTOTHROTTLE` | `1` (or `true`) spreads a batch over the period   |
+
+All default to `''`, which leaves phpList's own default in place.
+
+Example for a limit of 10 messages per second (8 per second, evenly spread):
+
+```yaml
+phplist::mailqueue_batch_size: 240
+phplist::mailqueue_batch_period: 30
+phplist::mailqueue_autothrottle: 1
+```
