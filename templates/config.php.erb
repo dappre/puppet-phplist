@@ -64,7 +64,15 @@ define ('PHPMAILER_PATH','/usr/share/php/PHPMailer/class.phpmailer.php');
 # if your SMTP server is called "smtp.mydomain.com" you enter this below like this:
 # 
 #     define("PHPMAILERHOST",'smtp.mydomain.com');
-define("PHPMAILERHOST",'');
+<%
+  # Escape a value for use inside a single-quoted PHP string
+  php_sq = lambda { |v| v.to_s.gsub(/[\\']/) { |c| "\\#{c}" } }
+  set    = lambda { |v| !(v.nil? || v == :undef || v.to_s.empty?) }
+-%>
+define("PHPMAILERHOST",'<%= set.call(@smtp_host) ? php_sq.call(@smtp_host) : '' %>');
+<% if set.call(@smtp_port) -%>
+define('PHPMAILERPORT',<%= @smtp_port.to_s.to_i %>);
+<% end -%>
 
 # in the above you can specify multiple SMTP servers like this:
 # 'server1:port1;server2:port2;server3:port3' eg
@@ -74,6 +82,10 @@ define("PHPMAILERHOST",'');
 # two lines and set the username and password to be the correct ones
 #$phpmailer_smtpuser = 'smtpuser';
 #$phpmailer_smtppassword = 'smtppassword';
+<% if set.call(@smtp_user) -%>
+$phpmailer_smtpuser = '<%= php_sq.call(@smtp_user) %>';
+$phpmailer_smtppassword = '<%= php_sq.call(@smtp_password) %>';
+<% end -%>
 
 # To use a SMTP server please give your server hostname here, leave it blank to use the standard
 # PHP mail() command.
@@ -90,11 +102,17 @@ define("PHPMAILERHOST",'');
 # to use SSL/TLS when sending set this value
 # it can either be "ssl" or "tls", nothing else
 # define("PHPMAILER_SECURE",'ssl');
+<% if set.call(@smtp_secure) -%>
+define("PHPMAILER_SECURE",'<%= php_sq.call(@smtp_secure) %>');
+<% end -%>
 
 ## Smtp Timeout
 ## If you use SMTP for sending, you can set the timeout of the SMTP connection
 ## defaults to 5 seconds
 # define('SMTP_TIMEOUT',5);
+<% if set.call(@smtp_timeout) -%>
+define('SMTP_TIMEOUT',<%= @smtp_timeout.to_s.to_i %>);
+<% end -%>
 
 # A few people have reported problems with '=' characters being visible in received emails,
 # usually with some combination of Hotmail, Outlook and Exchange.
