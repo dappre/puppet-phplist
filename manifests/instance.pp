@@ -11,6 +11,12 @@ define phplist::instance (
   $bounce_user      = $::phplist::bounce_user,
   $bounce_password  = $::phplist::bounce_password,
   $bounce_mailbox_port        = $::phplist::bounce_mailbox_port,
+  $smtp_host        = $::phplist::smtp_host,
+  $smtp_port        = $::phplist::smtp_port,
+  $smtp_user        = $::phplist::smtp_user,
+  $smtp_password    = $::phplist::smtp_password,
+  $smtp_secure      = $::phplist::smtp_secure,
+  $smtp_timeout     = $::phplist::smtp_timeout,
   $hash_algo        = $::phplist::hash_algo,
   $test             = $::phplist::test,
   $ldap             = $::phplist::ldap,
@@ -32,6 +38,11 @@ define phplist::instance (
   $data_dir         = "$::phplist::data_dir/${name}"
   $manage_db        = $::phplist::manage_db
   $mysql_bin        = $::phplist::mysql_bin
+
+  # phpList/PHPMailer only accept 'ssl' or 'tls' (empty means no encryption)
+  if !("${smtp_secure}" in ['', 'ssl', 'tls']) {
+    fail("phplist::instance[${name}]: smtp_secure must be '', 'ssl' or 'tls', got '${smtp_secure}'")
+  }
 
   # Manage some configuration part directly in the DB
   # TODO: initialize and upgrade the DB if possible
